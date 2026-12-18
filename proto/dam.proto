@@ -1,0 +1,75 @@
+syntax = "proto3";
+package dam.v1;
+
+// emergency can preempt routine
+enum Priority { PRIORITY_UNSPECIFIED = 0; ROUTINE = 1; EMERGENCY = 2; }
+
+// local enu meters
+message Vec3 { double x = 1; double y = 2; double z = 3; }
+
+message Waypoint {
+    Vec3 position = 1;
+    double eta_s = 2;  // planned arrival time, sim seconds
+}
+
+message Mission {
+    string mission_id = 1;
+    Priority priority = 2;
+    repeated Waypoint route = 3;  // reserved space-time path
+    Vec3 target = 4;              // delivery or landing point
+    bool precision_land = 5;      // use marker-based landing at target
+}
+
+enum VehicleMode {
+  MODE_UNSPECIFIED = 0; IDLE = 1; TAKEOFF = 2; EN_ROUTE = 3; HOLD = 4;
+  APPROACH = 5; PRECISION_LAND = 6; LANDED = 7; RETURN_HOME = 8; FAILED = 9;
+}
+
+message VehicleState {
+  string vehicle_id = 1;
+  double t_s = 2;
+  Vec3 position = 3;
+  Vec3 velocity = 4;
+  double battery_frac = 5;   // 0.0 to 1.0
+  VehicleMode mode = 6;
+  string mission_id = 7;     // empty when idle
+  bool healthy = 8;
+}
+
+message AssignRequest { string vehicle_id = 1; Mission mission = 2; }
+message HoldRequest   { string vehicle_id = 1; Vec3 hold_position = 2; double until_s = 3; }
+message RerouteRequest{ string vehicle_id = 1; repeated Waypoint route = 2; }
+message Ack { bool ok = 1; string reason = 2; }
+
+// empty, just means start streaming
+message StreamRequest {}
+
+// what the fleet manager calls on a backend (fast sim or px4)
+service VehicleBackend {
+  rpc Assign(AssignRequest) returns (Ack);
+  rpc Hold(HoldRequest) returns (Ack);
+  rpc Reroute(RerouteRequest) returns (Ack);
+  rpc ReturnHome(AssignRequest) returns (Ack);
+  rpc StreamState(StreamRequest) returns (stream VehicleState);
+}
+
+message Order {
+  string order_id = 1;
+  Priority priority = 2;
+  Vec3 destination = 3;
+  double created_s = 4;  // arrival time, used to order the queue
+}
+
+// what outside callers (harness, ui) use to talk to the fleet manager
+service FleetManager {
+  rpc SubmitOrder(Order) returns (Ack);
+  rpc StreamEvents(StreamRequest) returns (stream FleetEvent);
+}
+
+message FleetEvent {
+  double t_s = 1;
+  string kind = 2;      // ASSIGNED, PREEMPTED, REROUTED, DELIVERED, FAILED, CONFLICT, ...
+  string vehicle_id = 3;
+  string mission_id = 4;
+  string detail = 5;
+}
