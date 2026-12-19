@@ -1,0 +1,6 @@
+version: v2
+lint:
+  use:
+    - MINIMAL
+  except:
+    - PACKAGE_DIRECTORY_MATCH

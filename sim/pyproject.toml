@@ -1,0 +1,19 @@
+[project]
+name = "dam-sim"
+version = "0.1.0"
+description = "Fast simulator and scenario harness for drone-airspace-manager"
+requires-python = ">=3.12"
+dependencies = [
+    "grpcio>=1.70",
+    "protobuf>=5.29",
+]
+
+[dependency-groups]
+dev = [
+    "grpcio-tools>=1.70",
+    "pytest>=8",
+    "ruff>=0.9",
+]
+
+[tool.ruff]
+extend-exclude = ["gen"]
