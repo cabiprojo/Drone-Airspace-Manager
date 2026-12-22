@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>drone_autonomy</name>
+  <version>0.0.1</version>
+  <description>Mission behavior for one drone: offboard control, state machine, precision landing.</description>
+  <maintainer email="cabiprojo@gmail.com">Christopher Abiprojo</maintainer>
+  <license>TODO</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <!-- Must match the PX4-Autopilot tag you run; see docs/decisions.md once pinned. -->
+  <depend>px4_msgs</depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
