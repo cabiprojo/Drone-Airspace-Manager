@@ -17,11 +17,14 @@ target_include_directories(frames PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-# Targets still to come:
-#   offboard_node (setpoint streaming, arm/takeoff/land)
+# Setpoint streaming to PX4 (arm/takeoff/land to come).
+add_executable(offboard_node src/offboard_node.cpp src/offboard_main.cpp)
+target_link_libraries(offboard_node frames)
+ament_target_dependencies(offboard_node rclcpp px4_msgs)
 
 install(DIRECTORY include/ DESTINATION include)
 install(TARGETS frames EXPORT export_${PROJECT_NAME} DESTINATION lib)
+install(TARGETS offboard_node DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
